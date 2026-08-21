@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPK Pemilihan Menu Makan Mahasiswa (AHP)</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+    <!-- Header & Navigation -->
+    <header>
+        <div class="container header-container">
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <i class="fas fa-utensils" style="color: white;"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>Makan Mahasiswa</h1>
+                    <p>SPK Pemilihan Menu Makan • Metode AHP</p>
+                </div>
+            </div>
+
+            <nav class="nav-tabs">
+                <button class="tab-btn active" data-tab="dashboard">
+                    <i class="fas fa-utensils"></i> Rekomendasi
+                </button>
+                <button class="tab-btn" data-tab="alternatif">
+                    <i class="fas fa-list-check"></i> Kelola Menu
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+
+        <!-- ================= TAB 1: DASHBOARD REKOMENDASI ================= -->
+        <section id="dashboard" class="tab-content active">
+            <!-- Top Landscape Grid: Left (Mood & Budget), Right (Recommendation Banner Only) -->
+            <div class="dashboard-top-grid">
+
+                <!-- Left Column: Input Parameters -->
+                <div class="dashboard-sidebar">
+                    <div class="card">
+                        <div class="card-title">
+                            <i class="fas fa-heart"></i>
+                            <span>Pilih Mood Anda</span>
+                        </div>
+                        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 10px;">
+                            Pilih suasana hati Anda saat ini. Memilih mood akan menampilkan pengaturan kriteria AHP.
+                        </p>
+                        <div id="moodSelectorContainer" class="mood-group">
+                            <!-- Rendered dynamically by JS (Marah, Sedih, Stress, Netral) -->
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-bottom: 0;">
+                        <div class="card-title">
+                            <i class="fas fa-wallet"></i>
+                            <span>Batasan Anggaran</span>
+                        </div>
+
+                        <div class="budget-group">
+                            <label for="maxBudgetInput">Anggaran Maksimal</label>
+                            <div class="input-icon-wrapper">
+                                <span class="input-icon-prefix">Rp</span>
+                                <input type="number" id="maxBudgetInput" class="form-control form-control-prefix"
+                                    placeholder="Contoh: 20000" min="0">
+                            </div>
+                            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px;">
+                                Menu makan yang melebihi anggaran akan diturunkan peringkatnya.
+                            </p>
+                        </div>
+
+                        <button id="calculateBtn" class="btn btn-primary"
+                            style="width: 100%; margin-top: 20px; justify-content: center; font-weight: 700; font-size: 0.95rem;">
+                            <i class="fas fa-calculator"></i> Hitung Rekomendasi
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Column: Only Recommendation Banner -->
+                <div class="dashboard-banner-column">
+                    <div id="recommendationBannerContainer" style="height: 100%;">
+                        <!-- Rendered dynamically by JS -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom Section: Full Width Rankings Card -->
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-ranking-star"></i>
+                    <span>Peringkat Alternatif Menu</span>
+                </div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 15px;">
+                    Skor di bawah ini merepresentasikan kecocokan menu berdasarkan hasil perhitungan AHP.
+                </p>
+
+                <div id="rankingsListContainer" class="rankings-list">
+                    <!-- Rendered dynamically by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: KELOLA ALTERNATIF (ADMIN) ================= -->
+        <section id="alternatif" class="tab-content">
+            <div id="alternatifTabContent">
+                <!-- Login form or management grid will be rendered here dynamically -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal Pop-Up Kriteria (Muncul setelah memilih Mood) -->
+    <div id="criteriaModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 460px; padding: 14px 16px;">
+            <div class="modal-header d-flex justify-content-between align-items-center" style="margin-bottom: 8px; padding-bottom: 6px; font-size: 1rem;">
+                <span><i class="fas fa-sliders" style="color: var(--primary);"></i> Penyesuaian Kriteria AHP</span>
+            </div>
+            <div class="modal-body" style="gap: 6px; margin-bottom: 8px;">
+                <p style="font-size: 0.76rem; color: var(--text-secondary); margin: 0;">
+                    Mood terpilih: <strong id="selectedMoodNotice" style="color: var(--primary);">Netral</strong>.
+                    Silakan sesuaikan slider kriteria di bawah ini:
+                </p>
+
+                <div class="comparison-container">
+                    <!-- Mood vs Jenis Lauk -->
+                    <div class="comparison-item">
+                        <div class="comparison-header">
+                            <span class="crit-label left">Mood</span>
+                            <span style="color: var(--text-muted); font-size: 0.75rem;">vs</span>
+                            <span class="crit-label right">Jenis Lauk</span>
+                        </div>
+                        <div class="slider-wrapper">
+                            <input type="range" id="slider_mood_lauk" class="comparison-slider" min="-8" max="8"
+                                step="1" value="0">
+                        </div>
+                        <div id="slider_mood_lauk_val" class="comparison-value-indicator">Sama Penting</div>
+                    </div>
+
+                    <!-- Harga vs Mood -->
+                    <div class="comparison-item">
+                        <div class="comparison-header">
+                            <span class="crit-label left">Harga</span>
+                            <span style="color: var(--text-muted); font-size: 0.75rem;">vs</span>
+                            <span class="crit-label right">Mood</span>
+                        </div>
+                        <div class="slider-wrapper">
+                            <input type="range" id="slider_mood_harga" class="comparison-slider" min="-8" max="8"
+                                step="1" value="0">
+                        </div>
+                        <div id="slider_mood_harga_val" class="comparison-value-indicator">Sama Penting</div>
+                    </div>
+
+                    <!-- Jenis Lauk vs Harga -->
+                    <div class="comparison-item">
+                        <div class="comparison-header">
+                            <span class="crit-label left">Jenis Lauk</span>
+                            <span style="color: var(--text-muted); font-size: 0.75rem;">vs</span>
+                            <span class="crit-label right">Harga</span>
+                        </div>
+                        <div class="slider-wrapper">
+                            <input type="range" id="slider_lauk_harga" class="comparison-slider" min="-8" max="8"
+                                step="1" value="0">
+                        </div>
+                        <div id="slider_lauk_harga_val" class="comparison-value-indicator">Sama Penting</div>
+                    </div>
+                </div>
+
+                <!-- Results & Weights summary inside modal -->
+                <div id="criteriaWeightsContainer" class="weights-summary-grid">
+                    <!-- Rendered dynamically by JS -->
+                </div>
+                <div id="consistencyContainer">
+                    <!-- Rendered dynamically by JS -->
+                </div>
+            </div>
+            <div class="modal-footer" style="padding-top: 2px;">
+                <button type="button" id="closeCriteriaModalBtn" class="btn btn-primary"
+                    style="width: 100%; justify-content: center; padding: 6px 12px; font-size: 0.8rem;">
+                    <i class="fas fa-check"></i> Simpan & Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Modal Form (Add / Edit Menu Admin) -->
+    <div id="alternativeModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span id="modalTitle">Tambah Menu Baru</span>
+            </div>
+            <form id="alternativeForm">
+                <div class="modal-body">
+                    <input type="hidden" id="modalAltId">
+
+                    <div class="form-group">
+                        <label for="modalAltName">Nama Menu Makanan</label>
+                        <input type="text" id="modalAltName" class="form-control"
+                            placeholder="Contoh: Ayam Geprek Sambal Korek" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="modalAltPrice">Harga (Rupiah)</label>
+                            <input type="number" id="modalAltPrice" class="form-control" placeholder="Contoh: 15000"
+                                min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="modalAltLauk">Jenis Lauk</label>
+                            <select id="modalAltLauk" class="form-control" required>
+                                <option value="Ayam">Ayam</option>
+                                <option value="Daging">Daging</option>
+                                <option value="Ikan">Ikan</option>
+                                <option value="Nabati">Nabati (Tempe/Tahu)</option>
+                                <option value="Mie">Mie / Bakso</option>
+                                <option value="Sayur">Sayur / Salad</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div
+                        style="font-weight: 700; font-size: 0.85rem; color: var(--text-primary); margin-top: 10px; border-bottom: 1px solid var(--border-color); padding-bottom: 6px;">
+                        Kecocokan Menu terhadap Mood (Skala 1 - 9)
+                    </div>
+                    <p style="font-size: 0.75rem; color: var(--text-secondary);">
+                        Masukkan seberapa cocok makanan ini dimakan pada kondisi mood di bawah ini (1 = Sangat tidak
+                        cocok, 9 = Sangat cocok).
+                    </p>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="scoreMarah">😡 Marah</label>
+                            <select id="scoreMarah" class="form-control">
+                                <option value="1">1 (Tidak Cocok)</option>
+                                <option value="3">3 (Kurang Cocok)</option>
+                                <option value="5" selected>5 (Biasa)</option>
+                                <option value="7">7 (Cocok)</option>
+                                <option value="9">9 (Sangat Cocok)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="scoreSedih">😢 Sedih</label>
+                            <select id="scoreSedih" class="form-control">
+                                <option value="1">1 (Tidak Cocok)</option>
+                                <option value="3">3 (Kurang Cocok)</option>
+                                <option value="5" selected>5 (Biasa)</option>
+                                <option value="7">7 (Cocok)</option>
+                                <option value="9">9 (Sangat Cocok)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="scoreStress">🤯 Stress</label>
+                            <select id="scoreStress" class="form-control">
+                                <option value="1">1 (Tidak Cocok)</option>
+                                <option value="3">3 (Kurang Cocok)</option>
+                                <option value="5" selected>5 (Biasa)</option>
+                                <option value="7">7 (Cocok)</option>
+                                <option value="9">9 (Sangat Cocok)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="scoreNetral">😐 Netral</label>
+                            <select id="scoreNetral" class="form-control">
+                                <option value="1">1 (Tidak Cocok)</option>
+                                <option value="3">3 (Kurang Cocok)</option>
+                                <option value="5" selected>5 (Biasa)</option>
+                                <option value="7">7 (Cocok)</option>
+                                <option value="9">9 (Sangat Cocok)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="closeModalBtn" class="btn btn-secondary">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Makan Mahasiswa. Sistem Pendukung Keputusan Pemilihan Menu Makan Mahasiswa dengan AHP.</p>
+            <p style="margin-top: 5px; color: var(--text-muted); font-size: 0.7rem;">
+                Kriteria: Mood • Jenis Lauk • Harga. Dikembangkan dengan HTML, CSS, dan JS Murni.
+            </p>
+        </div>
+    </footer>
+
+    <!-- App Engine Script -->
+    <script type="module" src="app.js"></script>
+</body>
+
+</html>

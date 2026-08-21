@@ -1,0 +1,203 @@
+/* Pairwise Comparison Controls */
+.comparison-container {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.comparison-item {
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 6px 10px;
+}
+
+.comparison-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3px;
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+.crit-label {
+    padding: 2px 6px;
+    background: var(--bg-card);
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+    font-weight: 700;
+    font-size: 0.72rem;
+}
+
+.crit-label.left {
+    border-left: 3px solid var(--accent-blue);
+}
+
+.crit-label.right {
+    border-right: 3px solid var(--accent-purple);
+}
+
+.slider-wrapper {
+    position: relative;
+    padding: 1px 0;
+}
+
+.comparison-slider {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent-blue) 0%, rgba(255, 255, 255, 0.1) 50%, var(--accent-purple) 100%);
+    outline: none;
+}
+
+.comparison-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+    box-shadow: 0 0 6px rgba(0, 0, 0, 0.4);
+    transition: transform 0.1s;
+}
+
+.comparison-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+}
+
+.slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 2px;
+    margin-top: 2px;
+    font-size: 0.62rem;
+    color: var(--text-muted);
+}
+
+.slider-ticks span {
+    width: 8px;
+    text-align: center;
+    position: relative;
+}
+
+.slider-ticks span::before {
+    content: '|';
+    display: block;
+    font-size: 0.45rem;
+    margin-bottom: 1px;
+    color: var(--text-muted);
+}
+
+.ticks-description {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.68rem;
+    color: var(--text-secondary);
+    font-style: italic;
+    margin-top: 2px;
+}
+
+.comparison-value-indicator {
+    text-align: center;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-top: 2px;
+    background: rgba(255, 111, 60, 0.08);
+    padding: 2px 4px;
+    border-radius: 4px;
+}
+
+/* Consistency Banner */
+.consistency-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-weight: 600;
+    margin-top: 6px;
+}
+
+.consistency-card.consistent {
+    background: rgba(78, 205, 196, 0.1);
+    border: 1px solid rgba(78, 205, 196, 0.3);
+    color: var(--success);
+}
+
+.consistency-card.inconsistent {
+    background: rgba(255, 82, 82, 0.1);
+    border: 1px solid rgba(255, 82, 82, 0.3);
+    color: var(--danger);
+}
+
+.consistency-details {
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    font-weight: 400;
+    margin-top: 1px;
+}
+
+.consistency-badge {
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+.consistent .consistency-badge {
+    background: var(--success);
+    color: #0b0c10;
+}
+
+.inconsistent .consistency-badge {
+    background: var(--danger);
+    color: #fff;
+}
+
+/* Weights Display Row */
+.weights-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.weight-card {
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 6px 8px;
+    text-align: center;
+}
+
+.weight-card .weight-label {
+    font-size: 0.68rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.weight-card .weight-value {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin-top: 1px;
+}
+
+/* Disabled Button state for modal when CR > 0.10 */
+#closeCriteriaModalBtn:disabled,
+#closeCriteriaModalBtn.disabled {
+    background: #3a3d52 !important;
+    color: var(--text-muted) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    opacity: 0.45 !important;
+    cursor: not-allowed !important;
+    pointer-events: none !important;
+    box-shadow: none !important;
+}
